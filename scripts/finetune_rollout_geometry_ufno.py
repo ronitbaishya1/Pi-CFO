@@ -127,6 +127,7 @@ from utils.checkpoints import (
     save_train_state,
 )
 
+from scripts.train_geometry_wb_bathy_bed_pi_cfo import build_backbone
 from scripts.train_wb_bathy_bed_pi_cfo import (
     lambda_name,
     trajectory_time_array,
@@ -181,14 +182,8 @@ def parse_args():
     parser.add_argument(
         "--base-ckpt-dir",
         type=str,
-        default=(
-            "checkpoints/"
-            "geometry_wb_bed_pi/"
-            "geometry_ufno/"
-            "res64/"
-            "lamwb_0p1/"
-            "seed0"
-        ),
+        default=None,
+        help="Defaults to the base checkpoint directory for the selected architecture.",
     )
 
     parser.add_argument(
@@ -210,6 +205,11 @@ def parse_args():
     # -----------------------------------------------------------------
     # GEOMETRY-U-FNO
     # -----------------------------------------------------------------
+
+    parser.add_argument(
+        "--architecture", choices=("geometry_ufno", "bathy_mlp"), default="geometry_ufno"
+    )
+    parser.add_argument("--ann-hidden-width", type=int, default=128)
 
     parser.add_argument(
         "--modes1",
@@ -509,6 +509,9 @@ def build_model(
     dx,
     dy,
 ):
+
+    if args.architecture == "bathy_mlp":
+        return build_backbone(args, num_channels=num_channels, dx=dx, dy=dy)
 
     return GeometryUFNO2d(
         num_channels=num_channels,
@@ -1419,12 +1422,12 @@ def main():
     # RESTORE GOOD 64x64 CHECKPOINT
     # =================================================================
 
-    base_ckpt_dir = (
-        Path(
-            args.base_ckpt_dir
+    if args.base_ckpt_dir is None:
+        args.base_ckpt_dir = str(
+            Path("checkpoints/geometry_wb_bed_pi")
+            / args.architecture / "res64" / "lamwb_0p1" / "seed0"
         )
-        .expanduser()
-    )
+    base_ckpt_dir = Path(args.base_ckpt_dir).expanduser()
 
     if not base_ckpt_dir.is_absolute():
 
@@ -1507,7 +1510,7 @@ def main():
         /
         "rollout_stable"
         /
-        "geometry_ufno"
+        args.architecture
         /
         f"res{nx}"
         /
@@ -1523,7 +1526,7 @@ def main():
         /
         "rollout_stable"
         /
-        "geometry_ufno"
+        args.architecture
         /
         f"res{nx}"
         /
@@ -2260,6 +2263,8 @@ def main():
                 restored_state.params
             )
         )
+        if args.architecture == "bathy_mlp":
+            save_train_state(best_state, str(ckpt_dir), prefix="best", step=0, max_to_keep=1)
 
     # =================================================================
     # TEST

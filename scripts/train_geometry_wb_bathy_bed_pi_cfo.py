@@ -5,6 +5,7 @@ Available architectures:
     fno
     geometry_fno
     geometry_ufno
+    bathy_mlp
     geometry_ffno
     geometry_transolver
     geometry_dit
@@ -68,6 +69,8 @@ if str(PROJECT_ROOT) not in sys.path:
 from models.fno import (
     FNO2d,
 )
+
+from models.bathy_mlp import BathyMLP2d
 
 from models.geometry_fno import (
     GeometryFNO2d,
@@ -170,6 +173,7 @@ def parse_args():
             "fno",
             "geometry_fno",
             "geometry_ufno",
+            "bathy_mlp",
             "geometry_ffno",
             "geometry_transolver",
             "geometry_dit",
@@ -200,6 +204,8 @@ def parse_args():
         type=int,
         default=4,
     )
+
+    parser.add_argument("--ann-hidden-width", type=int, default=128)
 
     # Geometry encoder
     parser.add_argument(
@@ -458,6 +464,12 @@ def build_backbone(
         width=args.width,
         num_blocks=args.num_blocks,
     )
+
+    if args.architecture == "bathy_mlp":
+        return BathyMLP2d(
+            num_blocks=args.num_blocks,
+            hidden_width=args.ann_hidden_width,
+        )
 
     # -----------------------------------------------------------------
     # STANDARD FNO

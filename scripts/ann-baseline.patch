@@ -1,0 +1,330 @@
+diff --git a/experiments/evaluate_geometry_mlp.py b/experiments/evaluate_geometry_mlp.py
+new file mode 100644
+index 0000000..0b7c9d0
+--- /dev/null
++++ b/experiments/evaluate_geometry_mlp.py
+@@ -0,0 +1,111 @@
++"""Evaluate the ANN on the same cases and metrics as the final Pi-CFO table."""
++
++import argparse
++import csv
++from pathlib import Path
++
++import numpy as np
++
++from experiments import plot_final_cfo_vs_geometry_ufno as suite
++from experiments import plot_wb_bed_diagnostics as diag
++from models.geometry_mlp import GeometryMLP2d
++from train import init_cfo_train_state
++from utils.bathy_data import load_bathymetry_dataset, require_split
++from utils.checkpoints import load_train_state
++from wb_bathy_bed_pi_cfo import WellBalancedBathymetryBedPICFO
++
++
++DATA = Path("data/shallow_water_bathy")
++LABEL = "Geo-PI-CFO-MLP (ANN)"
++COLUMNS = (
++    "id_rel_l2",
++    "id_final_mass_drift",
++    "gaussian_mean_effect_rel_l2",
++    "ood_mean_effect_rel_l2",
++)
++
++
++def terrain_errors(path, names, method, state, args):
++    errors = {}
++    archive = diag.H5Archive(path)
++    try:
++        for name in names:
++            pair = archive.get_pair(name, sample_index=args.sample_index)
++            actual = pair["terrain_q"] - pair["flat_q"]
++            hill, flat = diag.model_pair_rollout(
++                method, state, pair, steps_per_segment=args.steps_per_segment
++            )
++            errors[name] = suite.relative_l2(actual, hill - flat)
++    finally:
++        archive.close()
++    return errors
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--id-data", type=Path, default=DATA / "swe_bathy_64_id.h5")
++    parser.add_argument("--counterfactual-data", type=Path, default=DATA / "gaussian_counterfactual_64.h5")
++    parser.add_argument("--ood-data", type=Path, default=DATA / "swe_bathy_ood_64.h5")
++    parser.add_argument("--ckpt-dir", type=Path, required=True, help="Parent of the best checkpoint folder")
++    parser.add_argument("--output-dir", type=Path, default=Path("results/geometry_mlp_comparison"))
++    parser.add_argument("--sample-index", type=int, default=0)
++    parser.add_argument("--steps-per-segment", type=int, default=4)
++    parser.add_argument("--width", type=int, default=64)
++    parser.add_argument("--num-blocks", type=int, default=4)
++    parser.add_argument("--ann-hidden-width", type=int, default=128)
++    parser.add_argument("--geometry-width", type=int, default=16)
++    parser.add_argument("--geometry-depth", type=int, default=2)
++    args = parser.parse_args()
++
++    data = require_split(load_bathymetry_dataset(args.id_data), "test_id")
++    truth, bed = data["q"], data["bathymetry"]
++    nx, ny = truth.shape[2:4]
++    if nx != ny:
++        raise ValueError("The existing final diagnostic suite expects a square grid.")
++    dx = dy = 5.0 / nx
++    suite.RESOLUTION = nx
++    suite.DX, suite.DY, suite.CELL_AREA = dx, dy, dx * dy
++    suite.configure_diag()
++
++    model = GeometryMLP2d(
++        num_channels=truth.shape[-1], width=args.width, num_blocks=args.num_blocks,
++        hidden_width=args.ann_hidden_width, geometry_width=args.geometry_width,
++        geometry_depth=args.geometry_depth, dx=dx, dy=dy,
++    )
++    method = WellBalancedBathymetryBedPICFO(
++        model=model, input_shape=truth.shape[2:], condition_shape=bed.shape[1:],
++        gamma=1e-5, spline_type="quintic", lambda_pde=0.01, lambda_bed=0.70,
++        lambda_wb=0.10, wb_eta0=1.5, dx=dx, dy=dy, gravity=1.0,
++    )
++    target = init_cfo_train_state(method, seed=0, learning_rate=1e-5, beta1=0.9, beta2=0.99)
++    state = load_train_state(target, str(args.ckpt_dir.resolve()), prefix="best", max_to_keep=1)
++
++    prediction = suite.run_id_rollout(method, state, truth, bed, steps_per_segment=args.steps_per_segment)
++    id_metrics = suite.rollout_metrics(truth, prediction, bed)
++    gaussian = terrain_errors(args.counterfactual_data, suite.GAUSSIAN_CASES, method, state, args)
++    ood = terrain_errors(args.ood_data, suite.OOD_CASES, method, state, args)
++    values = (
++        id_metrics["rel_l2"], id_metrics["final_mass_drift"],
++        np.mean(list(gaussian.values())), np.mean(list(ood.values())),
++    )
++    if not np.isfinite([*values, *gaussian.values(), *ood.values()]).all():
++        raise ValueError("The ANN produced non-finite rollout metrics.")
++
++    args.output_dir.mkdir(parents=True, exist_ok=True)
++    with (args.output_dir / "ann_metrics.csv").open("w", newline="") as stream:
++        writer = csv.writer(stream)
++        writer.writerow(("model", *COLUMNS))
++        writer.writerow((LABEL, *values))
++    with (args.output_dir / "ann_terrain_cases.csv").open("w", newline="") as stream:
++        writer = csv.writer(stream)
++        writer.writerow(("dataset", "case", "effect_rel_l2"))
++        for dataset, errors in (("Gaussian", gaussian), ("OOD", ood)):
++            writer.writerows((dataset, case, value) for case, value in errors.items())
++
++    row = " & ".join((LABEL, *(f"{value:.6g}" for value in values))) + r" \\"
++    (args.output_dir / "ann_row.tex").write_text(row + "\n")
++    print(row)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/models/geometry_mlp.py b/models/geometry_mlp.py
+new file mode 100644
+index 0000000..4448d27
+--- /dev/null
++++ b/models/geometry_mlp.py
+@@ -0,0 +1,54 @@
++"""Dense fixed-grid baseline for the 2-D geometry-conditioned CFO."""
++
++import jax.numpy as jnp
++from flax import linen as nn
++
++from models.fno import _sinusoidal_time_embedding
++from models.geometry_encoder import GeometryEncoder2d, ensure_geometry_channels
++
++
++class GeometryMLP2d(nn.Module):
++    """Retain the geometry encoder and use a global feedforward MLP backbone."""
++
++    num_channels: int = 3
++    width: int = 64
++    num_blocks: int = 4
++    hidden_width: int = 128
++    geometry_width: int = 16
++    geometry_depth: int = 2
++    dx: float = 5.0 / 64
++    dy: float = 5.0 / 64
++
++    @nn.compact
++    def __call__(self, x, t=None, c=None):
++        if c is None:
++            raise ValueError("GeometryMLP2d requires a bathymetry field.")
++        c = ensure_geometry_channels(c)
++        batch, nx, ny, _ = x.shape
++
++        coords = jnp.stack(
++            jnp.meshgrid(jnp.linspace(0, 1, nx), jnp.linspace(0, 1, ny), indexing="ij"),
++            axis=-1,
++        )
++        coords = jnp.broadcast_to(coords, (batch, nx, ny, 2))
++        z = nn.Dense(self.width, name="state_lift")(jnp.concatenate((x, coords, c), axis=-1))
++        z += GeometryEncoder2d(
++            output_width=self.width,
++            hidden_width=self.geometry_width,
++            depth=self.geometry_depth,
++            dx=self.dx,
++            dy=self.dy,
++            name="geometry_encoder",
++        )(c)
++        if t is not None:
++            t = jnp.broadcast_to(jnp.asarray(t).reshape(-1), (batch,))
++            # Support odd latent widths by trimming the sinusoidal embedding.
++            embedding = _sinusoidal_time_embedding(t, self.width + self.width % 2)
++            z += embedding[:, None, None, :self.width]
++
++        # Compress the per-cell features before the full-grid dense layers.
++        z = nn.Dense(8, name="grid_bottleneck")(z).reshape(batch, -1)
++        for layer in range(self.num_blocks):
++            z = nn.gelu(nn.Dense(self.hidden_width, name=f"hidden_{layer}")(z))
++        q_t = nn.Dense(nx * ny * self.num_channels, name="velocity")(z)
++        return q_t.reshape(batch, nx, ny, self.num_channels)
+diff --git a/scripts/finetune_rollout_geometry_ufno.py b/scripts/finetune_rollout_geometry_ufno.py
+index f04a0ed..ec6044f 100644
+--- a/scripts/finetune_rollout_geometry_ufno.py
++++ b/scripts/finetune_rollout_geometry_ufno.py
+@@ -127,6 +127,7 @@ from utils.checkpoints import (
+     save_train_state,
+ )
+ 
++from scripts.train_geometry_wb_bathy_bed_pi_cfo import build_backbone
+ from scripts.train_wb_bathy_bed_pi_cfo import (
+     lambda_name,
+     trajectory_time_array,
+@@ -181,14 +182,8 @@ def parse_args():
+     parser.add_argument(
+         "--base-ckpt-dir",
+         type=str,
+-        default=(
+-            "checkpoints/"
+-            "geometry_wb_bed_pi/"
+-            "geometry_ufno/"
+-            "res64/"
+-            "lamwb_0p1/"
+-            "seed0"
+-        ),
++        default=None,
++        help="Defaults to the base checkpoint directory for the selected architecture.",
+     )
+ 
+     parser.add_argument(
+@@ -211,6 +206,11 @@ def parse_args():
+     # GEOMETRY-U-FNO
+     # -----------------------------------------------------------------
+ 
++    parser.add_argument(
++        "--architecture", choices=("geometry_ufno", "geometry_mlp"), default="geometry_ufno"
++    )
++    parser.add_argument("--ann-hidden-width", type=int, default=128)
++
+     parser.add_argument(
+         "--modes1",
+         type=int,
+@@ -510,6 +510,9 @@ def build_model(
+     dy,
+ ):
+ 
++    if args.architecture == "geometry_mlp":
++        return build_backbone(args, num_channels=num_channels, dx=dx, dy=dy)
++
+     return GeometryUFNO2d(
+         num_channels=num_channels,
+         modes1=args.modes1,
+@@ -1419,12 +1422,12 @@ def main():
+     # RESTORE GOOD 64x64 CHECKPOINT
+     # =================================================================
+ 
+-    base_ckpt_dir = (
+-        Path(
+-            args.base_ckpt_dir
++    if args.base_ckpt_dir is None:
++        args.base_ckpt_dir = str(
++            Path("checkpoints/geometry_wb_bed_pi")
++            / args.architecture / "res64" / "lamwb_0p1" / "seed0"
+         )
+-        .expanduser()
+-    )
++    base_ckpt_dir = Path(args.base_ckpt_dir).expanduser()
+ 
+     if not base_ckpt_dir.is_absolute():
+ 
+@@ -1507,7 +1510,7 @@ def main():
+         /
+         "rollout_stable"
+         /
+-        "geometry_ufno"
++        args.architecture
+         /
+         f"res{nx}"
+         /
+@@ -1523,7 +1526,7 @@ def main():
+         /
+         "rollout_stable"
+         /
+-        "geometry_ufno"
++        args.architecture
+         /
+         f"res{nx}"
+         /
+@@ -2260,6 +2263,8 @@ def main():
+                 restored_state.params
+             )
+         )
++        if args.architecture == "geometry_mlp":
++            save_train_state(best_state, str(ckpt_dir), prefix="best", step=0, max_to_keep=1)
+ 
+     # =================================================================
+     # TEST
+diff --git a/scripts/train_geometry_wb_bathy_bed_pi_cfo.py b/scripts/train_geometry_wb_bathy_bed_pi_cfo.py
+index 7b36d0d..a5bb0d8 100644
+--- a/scripts/train_geometry_wb_bathy_bed_pi_cfo.py
++++ b/scripts/train_geometry_wb_bathy_bed_pi_cfo.py
+@@ -5,6 +5,7 @@ Available architectures:
+     fno
+     geometry_fno
+     geometry_ufno
++    geometry_mlp
+     geometry_ffno
+     geometry_transolver
+     geometry_dit
+@@ -69,6 +70,8 @@ from models.fno import (
+     FNO2d,
+ )
+ 
++from models.geometry_mlp import GeometryMLP2d
++
+ from models.geometry_fno import (
+     GeometryFNO2d,
+ )
+@@ -170,6 +173,7 @@ def parse_args():
+             "fno",
+             "geometry_fno",
+             "geometry_ufno",
++            "geometry_mlp",
+             "geometry_ffno",
+             "geometry_transolver",
+             "geometry_dit",
+@@ -201,6 +205,8 @@ def parse_args():
+         default=4,
+     )
+ 
++    parser.add_argument("--ann-hidden-width", type=int, default=128)
++
+     # Geometry encoder
+     parser.add_argument(
+         "--geometry-width",
+@@ -459,6 +465,18 @@ def build_backbone(
+         num_blocks=args.num_blocks,
+     )
+ 
++    if args.architecture == "geometry_mlp":
++        return GeometryMLP2d(
++            num_channels=num_channels,
++            width=args.width,
++            num_blocks=args.num_blocks,
++            hidden_width=args.ann_hidden_width,
++            geometry_width=args.geometry_width,
++            geometry_depth=args.geometry_depth,
++            dx=dx,
++            dy=dy,
++        )
++
+     # -----------------------------------------------------------------
+     # STANDARD FNO
+     # -----------------------------------------------------------------
