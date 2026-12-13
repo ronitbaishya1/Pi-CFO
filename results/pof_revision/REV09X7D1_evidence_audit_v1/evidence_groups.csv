@@ -1,0 +1,14 @@
+group,files,matched,missing,different,required_unverified,tracked_at_milestone
+checkpoint_inventory,112,112,0,0,0,1
+checkpoint_provenance,7,7,0,0,0,2
+equilibrium_history,28,28,0,0,0,0
+full_budget_comparison,5,5,0,0,0,0
+full_budget_training,10,10,0,0,0,2
+geometry_derivatives,8,8,0,0,0,0
+geometry_provenance,25,25,0,0,0,1
+inference_cost,27,27,0,0,0,0
+matched_data,4,4,0,0,0,1
+resolution_convergence,21,21,0,0,0,0
+training_pilots,2,2,0,0,0,0
+vectorfield_and_equilibrium,30,30,0,0,0,0
+vectorfield_run_provenance,36,36,0,0,0,0

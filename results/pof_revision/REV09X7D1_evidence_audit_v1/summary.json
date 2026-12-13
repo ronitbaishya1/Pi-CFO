@@ -1,0 +1,21 @@
+{
+  "version": "REV09X7D1_v1",
+  "head": "4eac719f94f37999dc2b3e78d9aebd2c510331a7",
+  "milestone_commit": "4eac719f94f37999dc2b3e78d9aebd2c510331a7",
+  "manifest_files": 315,
+  "matched_files": 315,
+  "required_unverified": 0,
+  "checks": 337,
+  "failed_checks": 0,
+  "ledger_rows": 430,
+  "local_artifacts_unverified": 0,
+  "ready_for_figures": true,
+  "limitations": [
+    "Audit verifies selected archive fingerprints and selected numerical summaries, not independent PDE reruns.",
+    "Earlier REV01\u2013REV08 directories inventoried, not exhaustively audited.",
+    "Historical parameter trees not restored; archive checkpoint metadata retained.",
+    "X7B original checkpoints and X7C7 matched-budget models are separate.",
+    "Historical training duration and converged fine-grid comparison unavailable.",
+    "No hybrid FV closure results promoted to main-paper evidence."
+  ]
+}
