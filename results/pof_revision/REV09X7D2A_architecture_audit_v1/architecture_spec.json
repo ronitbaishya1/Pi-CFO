@@ -1,0 +1,229 @@
+{
+  "version": "REV09X7D2A_architecture_audit_v1",
+  "repository_branch": "pof-revision",
+  "local_head": "2ce0bd121c373176803192694d7d022091d6d99c",
+  "milestone_tag_commit": "4eac719f94f37999dc2b3e78d9aebd2c510331a7",
+  "source_files": {
+    "models/geometry_ufno.py": {
+      "path": "models/geometry_ufno.py",
+      "exists": true,
+      "bytes": 32045,
+      "lines": 1487,
+      "sha256": "349ac9fe2ef8ae7ce24b4e8afc82f1d5785c1d0a5b66624dfa416ed2c860f914",
+      "git_blob_sha": "d44d7931bac9857fd8e1e0279e8dfd4d84fd4246",
+      "expected_git_blob_sha": "d44d7931bac9857fd8e1e0279e8dfd4d84fd4246",
+      "status": "MATCH"
+    },
+    "models/geometry_encoder.py": {
+      "path": "models/geometry_encoder.py",
+      "exists": true,
+      "bytes": 5808,
+      "lines": 294,
+      "sha256": "cc8247db2f58c81d42a2afabc63648f488d9749368a98354af978c7f8753755e",
+      "git_blob_sha": "78d3e5460bfbbf910882ff3cb8395a002442efb7",
+      "expected_git_blob_sha": "78d3e5460bfbbf910882ff3cb8395a002442efb7",
+      "status": "MATCH"
+    },
+    "cfo.py": {
+      "path": "cfo.py",
+      "exists": true,
+      "bytes": 19267,
+      "lines": 788,
+      "sha256": "ac77a2e6199b84e9ec8b45f01e5591b9d7f3b783edff0bb8565b5f782c38ccb7",
+      "git_blob_sha": "3865b98e203522018fb68cb0ea9df8ffd80de136",
+      "expected_git_blob_sha": "3865b98e203522018fb68cb0ea9df8ffd80de136",
+      "status": "MATCH"
+    },
+    "bathy_bed_pi_cfo.py": {
+      "path": "bathy_bed_pi_cfo.py",
+      "exists": true,
+      "bytes": 10200,
+      "lines": 447,
+      "sha256": "51dc9da4274b3c45b965a5de20ff27e3a5ae878a5ad93fe99e7861db9bfcd857",
+      "git_blob_sha": "de8f68018fdbe61a471ab4b8509ee3379214c70e",
+      "expected_git_blob_sha": "de8f68018fdbe61a471ab4b8509ee3379214c70e",
+      "status": "MATCH"
+    },
+    "wb_bathy_bed_pi_cfo.py": {
+      "path": "wb_bathy_bed_pi_cfo.py",
+      "exists": true,
+      "bytes": 4441,
+      "lines": 237,
+      "sha256": "cb4155d9fba44041b4fb9f8dc369451fbae81bc988112fa22a86fd677836e370",
+      "git_blob_sha": "240108bea951275fadcd52f95793a7aa2a93a322",
+      "expected_git_blob_sha": "240108bea951275fadcd52f95793a7aa2a93a322",
+      "status": "MATCH"
+    },
+    "utils/physics_swe_bathy.py": {
+      "path": "utils/physics_swe_bathy.py",
+      "exists": true,
+      "bytes": 4798,
+      "lines": 233,
+      "sha256": "f077e6e3e12ba70d8611a72576235c87b023ff48823ce32ab2337699d6deadca",
+      "git_blob_sha": "d0f310fca0420a1a3e5db26d6ec9926fefa20d17",
+      "expected_git_blob_sha": "d0f310fca0420a1a3e5db26d6ec9926fefa20d17",
+      "status": "MATCH"
+    },
+    "scripts/train_geometry_wb_bathy_bed_pi_cfo.py": {
+      "path": "scripts/train_geometry_wb_bathy_bed_pi_cfo.py",
+      "exists": true,
+      "bytes": 30683,
+      "lines": 1640,
+      "sha256": "f3f55100283515c86c9803a4d105e0960272dcb18baad98c1ab3db24ea9f2455",
+      "git_blob_sha": "550880bfeede78e91259094240d31216036275af",
+      "expected_git_blob_sha": "550880bfeede78e91259094240d31216036275af",
+      "status": "MATCH"
+    },
+    "scripts/pof_revision/rev02_equilibrium.py": {
+      "path": "scripts/pof_revision/rev02_equilibrium.py",
+      "exists": true,
+      "bytes": 21272,
+      "lines": 359,
+      "sha256": "8022d3ceabd852368532dea4a07cce61f29663f632ef733619968f049195efef",
+      "git_blob_sha": "4571de20ef23e9674a74468626cb34a0be5ae42c",
+      "expected_git_blob_sha": "4571de20ef23e9674a74468626cb34a0be5ae42c",
+      "status": "MATCH"
+    },
+    "scripts/pof_revision/rev02i2_tc_cfo_v1.py": {
+      "path": "scripts/pof_revision/rev02i2_tc_cfo_v1.py",
+      "exists": true,
+      "bytes": 19469,
+      "lines": 241,
+      "sha256": "ff57c5d148daaa6e2bc66fd3128459660576d2f355a9a380bd17c970817abd44",
+      "git_blob_sha": "cdd8761891e69e1f83168c46d3f6194cce16a9ae",
+      "expected_git_blob_sha": "cdd8761891e69e1f83168c46d3f6194cce16a9ae",
+      "status": "MATCH"
+    },
+    "scripts/pof_revision/rev02i1_physical_tangent_v1.py": {
+      "path": "scripts/pof_revision/rev02i1_physical_tangent_v1.py",
+      "exists": true,
+      "bytes": 20980,
+      "lines": 296,
+      "sha256": "9ac0d76b967908360912077aa522672bfcd0250febf7d0a81767f1aa2251f5c4",
+      "git_blob_sha": "50bc0ac0f782f6f29b0bcb46d14dbb7ae1db36e5",
+      "expected_git_blob_sha": "50bc0ac0f782f6f29b0bcb46d14dbb7ae1db36e5",
+      "status": "MATCH"
+    },
+    "scripts/pof_revision/rev02h_linearized_operator_v1.py": {
+      "path": "scripts/pof_revision/rev02h_linearized_operator_v1.py",
+      "exists": true,
+      "bytes": 16836,
+      "lines": 231,
+      "sha256": "8b9701088b8f49b7f688abdc12315a16ea44a5b2af4f43e56fafa20b11d3b93b",
+      "git_blob_sha": "228e2a63236d5503c1b32f8660985b3b262bef63",
+      "expected_git_blob_sha": "228e2a63236d5503c1b32f8660985b3b262bef63",
+      "status": "MATCH"
+    },
+    "scripts/pof_revision/rev09x6c6e_cfo_vectorfield_v1.py": {
+      "path": "scripts/pof_revision/rev09x6c6e_cfo_vectorfield_v1.py",
+      "exists": true,
+      "bytes": 28182,
+      "lines": 346,
+      "sha256": "3e3d3978f57bf3b68648ee4a571ee81e839f8ce323900f4d14ae231a4afc6ebe",
+      "git_blob_sha": "500e4a205d0e98e25529e186cc85754ef315e902",
+      "expected_git_blob_sha": "500e4a205d0e98e25529e186cc85754ef315e902",
+      "status": "MATCH"
+    }
+  },
+  "source_checks": {
+    "tc_formula_present": true,
+    "neural_jvp_present": true,
+    "fv_tangent_uses_equilibrium_depth": true,
+    "rk4_integrator_present": true,
+    "geometry_features_include_b_bx_by": true,
+    "geometry_encoder_added_to_lifted_state": true,
+    "fourier_and_pointwise_branches": true,
+    "unet_branch_present": true,
+    "bed_response_is_counterfactual": true,
+    "wb_loss_penalizes_equilibrium_vector_field": true,
+    "pde_residual_uses_centered_derivatives": true,
+    "lake_at_rest_state_defined": true,
+    "restoration_uses_geometry_ufno": true,
+    "training_script_selects_geometry_ufno": true
+  },
+  "geometry_ufno_checkpoint_configuration": {
+    "model": "GeometryUFNO2d",
+    "state_channels": [
+      "h",
+      "hu",
+      "hv"
+    ],
+    "modes1": 12,
+    "modes2": 12,
+    "width": 64,
+    "num_blocks": 4,
+    "num_u_blocks": 2,
+    "geometry_width": 16,
+    "geometry_depth": 2,
+    "dx": "5/64",
+    "dy": "5/64",
+    "use_time": true,
+    "source": "scripts/pof_revision/rev02_equilibrium.py::load_model",
+    "note": "These are the explicit settings used to reconstruct the submitted 64x64 checkpoint."
+  },
+  "geometry_encoding": {
+    "input_geometry": "b(x,y)",
+    "features": [
+      "b",
+      "b_x",
+      "b_y"
+    ],
+    "gradient_magnitude": false,
+    "derivative_stencil": "One-sided first/last grid rows and centered differences in the interior.",
+    "encoder": "Two 3x3 SAME convolutions with GELU, hidden width 16, then a 1x1 projection to width 64.",
+    "fusion": "Geometry latent is added to the lifted state/grid/raw-geometry latent.",
+    "source": "models/geometry_encoder.py::build_geometry_features and GeometryEncoder2d.__call__; models/geometry_ufno.py::GeometryUFNO2d.__call__"
+  },
+  "operator_backbone": {
+    "lifting_input": [
+      "state q (3 channels)",
+      "normalized 2D grid coordinates (2 channels)",
+      "raw bathymetry c (1 channel)"
+    ],
+    "lifting": "Dense projection to width 64.",
+    "time_conditioning": "Sinusoidal time embedding added to latent features.",
+    "blocks": "Four blocks; each has a spectral convolution and a pointwise 1x1 convolution. The final two blocks also add a Mini-U-Net response.",
+    "projection": "Dense 128, GELU, Dense 3 state-derivative channels.",
+    "source": "models/geometry_ufno.py::GeometryUFNO2d"
+  },
+  "training_objective": {
+    "formula": "L_total = L_CFO + lambda_PDE L_PDE + lambda_bed L_bed + lambda_WB L_WB",
+    "cfo": "Conditional flow-matching loss: network vector field is compared with the conditional-path target.",
+    "pde": "Variable-bottom 2D SWE residual loss. The implementation uses centered spatial differences for flux divergence and a neighbor-averaged-depth bathymetry source on interior cells.",
+    "bed": "Counterfactual bathymetry-response loss: compare N_theta(t,q,b)-N_theta(t,q,0) with the negative bed-slope source in the two momentum channels, holding q and t fixed.",
+    "well_balanced": "Lake-at-rest penalty: mean square of N_theta(t,q_eq,b), where q_eq=[eta0-b,0,0].",
+    "source": "bathy_bed_pi_cfo.py::loss_components; wb_bathy_bed_pi_cfo.py::well_balanced_loss and loss_components; utils/physics_swe_bathy.py",
+    "critical_distinction": "The training PDE residual is not the same operator as the later FV tangent correction. The training residual uses centered finite differences."
+  },
+  "post_training_tangent_correction": {
+    "status": "Frozen-checkpoint inference correction; no retraining in REV-02I2.",
+    "coordinates": "v = q - q_eq; q_eq = [eta0-b, 0, 0]. The audited submitted-checkpoint diagnostic uses eta0=1.5.",
+    "formula": "N_TC(v,t,b) = F_FV(v; h0) + N_theta(q_eq+v,t,b) - N_theta(q_eq,t,b) - D_q N_theta(q_eq,t,b)[v].",
+    "interpretation": [
+      "Evaluate the original neural vector field at the perturbed state.",
+      "Subtract its equilibrium bias N_theta(q_eq).",
+      "Subtract the neural model's local linear response D_q N_theta(q_eq)[v], computed by JAX JVP.",
+      "Replace that linear response with the validated finite-volume linearized physical tangent F_FV(v;h0).",
+      "Retain the neural nonlinear remainder."
+    ],
+    "fv_operator": "The REV-02I2 fv_rhs is an algebraic port of the separately validated REV-02I1 fv_linear operator. It uses piecewise-linear reconstructed perturbation states, local acoustic speeds based on sqrt(h0), and a jump-diffusion term. It is a linearized tangent operator, not a full nonlinear SWE solver.",
+    "integration": "Classical RK4 with configurable substeps per output interval.",
+    "source": "scripts/pof_revision/rev02i2_tc_cfo_v1.py::fv_rhs, build, integrate; scripts/pof_revision/rev02i1_physical_tangent_v1.py::Operator.rhs"
+  },
+  "ablation_variants": {
+    "original": "N_theta(q_eq+v,t,b)",
+    "fixed": "N_theta(q_eq+v,t,b)-N_theta(q_eq,t,b)",
+    "fv_linear": "F_FV(v;h0)",
+    "tc_cfo": "F_FV(v;h0)+neural nonlinear remainder",
+    "source": "scripts/pof_revision/rev02i2_tc_cfo_v1.py::build"
+  },
+  "figure_design_rules": [
+    "Show training-time losses and post-training inference correction in separate panels or clearly separated lanes.",
+    "Do not depict the FV tangent correction as part of the original neural-network training objective.",
+    "Do not label the training SWE residual as a finite-volume discretization; its source uses centered finite differences.",
+    "Label F_FV as a linearized finite-volume physical tangent, not a nonlinear finite-volume SWE solver.",
+    "Show the equilibrium subtraction and JVP subtraction explicitly before adding the FV tangent.",
+    "Keep optional canonical-resolution branches out of the submitted-checkpoint architecture panel unless a separate cross-resolution configuration is being illustrated."
+  ],
+  "ready_for_diagram": true
+}

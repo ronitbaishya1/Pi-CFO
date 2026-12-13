@@ -1,0 +1,17 @@
+{
+  "version": "REV09X7D2A_architecture_audit_v1",
+  "repository": "/Users/ronitbaishya/Downloads/CFO_official-main",
+  "branch": "pof-revision",
+  "head": "2ce0bd121c373176803192694d7d022091d6d99c",
+  "REV09X7C7_tag_commit": "4eac719f94f37999dc2b3e78d9aebd2c510331a7",
+  "expected_source_files": 12,
+  "present_source_files": 12,
+  "missing_source_files": [],
+  "source_hash_matches": 12,
+  "source_drift_files": [],
+  "missing_or_invalid_symbols": [],
+  "source_hashes_all_match": true,
+  "symbol_checks_pass": true,
+  "ready_for_diagram": true,
+  "note": "Source-grounded architecture extraction only. No model training, checkpoint restoration, PDE simulation, or source modification."
+}
